@@ -1,58 +1,264 @@
 # AG-05 Multi-Agent AI Travel Itinerary Planner
+I built this project to explore how Agentic AI and multi-agent systems work in real-world applications.
 
-**Internship MVP.** Four distinct model-driven roles, three tools, LangGraph shared state, traces, fault handling, human draft approval, and ten mocked evaluation scenarios.
+The idea was to create an AI-powered travel planner that could handle different parts of trip planning instead of relying on a single AI model to do everything.
 
-## What it does
-- Destination research agent calls a real web-search tool (DDGS).
-- Transport research agent separately researches transport options using search.
-- Budget analyst uses a deterministic calculator on **user-editable assumptions**; does not claim live prices.
-- Itinerary agent joins the research, numerical budget, and real Open-Meteo forecast, then prepares a draft.
-- Each step logs start, results/failure, and an explicit state transition. The UI shows tool-call traces and allows JSON evidence export.
-- Approval is for the *draft only*. No booking, purchase, external messages, or payments are implemented.
+For this, I used LangGraph, LangChain, Groq LLMs, and Streamlit to build a system where four specialized AI agents work together to research destinations, explore transportation options, estimate expenses, and generate a personalized travel itinerary.
 
-**Important:** A weather forecast only covers a limited horizon; the application prompts the LLM not to attribute today's short-range forecast to distant trip dates. Search excerpts can be incomplete or wrong. Do not use generated plans as confirmed availability or travel permission.
+This project helped me understand how AI agents can use external tools, share information, and complete tasks through a structured workflow.
 
-## Windows setup (PowerShell, VS Code)
-```powershell
+Features
+Multi-Agent System: Four specialized AI agents handle different travel-planning tasks.
+Destination Research: Searches for attractions and places to visit.
+Transport Research: Explores possible transportation options.
+Budget Estimation: Calculates estimated expenses based on user inputs.
+Personalized Itinerary: Generates a day-by-day travel plan.
+Weather Information: Retrieves weather forecasts using Open-Meteo.
+Workflow Tracking: Records agent execution, tool calls, and errors.
+Human Approval: Allows users to review and approve the generated draft.
+JSON Export: Lets users download workflow execution details.
+AI Agents
+
+I divided the travel-planning process into four agents.
+
+1. Destination Research Agent
+
+This agent researches the destination using DDGS web search.
+
+It collects information about:
+
+Tourist attractions
+Places to explore
+Activities related to user interests
+
+The agent uses search results as evidence instead of relying entirely on the LLM's existing knowledge.
+
+2. Transport Research Agent
+
+This agent researches transportation options between the starting city and destination.
+
+It explores possible travel methods such as:
+
+Trains
+Buses
+Flights
+
+The goal is to help users understand their transportation options.
+
+The system does not provide confirmed ticket availability or live booking prices.
+
+3. Budget Analysis Agent
+
+This agent helps users understand the estimated cost of their trip.
+
+The calculations include:
+
+Accommodation
+Food
+Local transportation
+Activities
+Round-trip transportation
+
+I used a Python calculator for the actual calculations and an LLM to explain the results.
+
+This keeps the numerical calculations separate from AI-generated explanations.
+
+All estimates are based on user-provided assumptions, not real-time prices.
+
+4. Itinerary Planning Agent
+
+This is the final agent in the workflow.
+
+It receives information collected by the previous agents, including:
+
+Destination research
+Transportation information
+Budget calculations
+Weather forecasts
+
+Using this information, it generates a day-by-day travel itinerary based on the user's preferences.
+
+Technologies Used
+Technology	Purpose
+Python	Backend programming
+LangGraph	Multi-agent workflow orchestration
+LangChain	LLM integration
+Groq	LLM inference
+Streamlit	User interface
+DDGS	Web search
+Open-Meteo API	Weather information
+Requests	API communication
+Pytest	Testing
+How the System Works
+
+The application follows a structured workflow.
+
+The user enters their travel details in the Streamlit interface.
+The Destination Agent researches attractions.
+The Transport Agent searches for travel options.
+The Budget Agent calculates estimated expenses.
+The Itinerary Agent combines the collected information.
+The application displays the generated travel plan.
+The user reviews the draft before approving it.
+
+I used LangGraph shared state to pass information between different agents.
+
+Each agent contributes its output to the workflow state, allowing the next agent to use information generated earlier.
+
+The workflow also records tool calls, errors, and state transitions to make debugging easier.
+
+Project Structure
+Multi-Agent-AI-Travel-Planner/
+│
+├── app.py
+├── agents.py
+├── config.py
+├── workflow.py
+├── tools.py
+├── requirements.txt
+├── README.md
+├── .env.example
+├── .gitignore
+│
+└── evaluation/
+    └── test_scenarios.py
+File Descriptions
+app.py: Streamlit interface for entering travel details and displaying results.
+agents.py: Contains instructions and logic for the four AI agents.
+config.py: Configures the Groq language model.
+workflow.py: Manages agent execution using LangGraph.
+tools.py: Contains web search, weather, and budget calculation functions.
+requirements.txt: Lists Python dependencies.
+evaluation/test_scenarios.py: Contains automated workflow tests.
+Installation and Setup
+1. Clone the Repository
+git clone https://github.com/YOUR_USERNAME/Multi-Agent-AI-Travel-Planner.git
+cd Multi-Agent-AI-Travel-Planner
+
+Replace YOUR_USERNAME with your GitHub username.
+
+2. Create a Virtual Environment
+
+I recommend Python 3.11 for this project.
+
+Windows:
+
 py -3.11 -m venv .venv
+
+Activate:
+
 .\.venv\Scripts\Activate.ps1
+
+Linux / GitHub Codespaces:
+
+python3.11 -m venv .venv
+source .venv/bin/activate
+3. Install Dependencies
 python -m pip install -r requirements.txt
-Copy-Item .env.example .env
-```
-Edit `.env` and replace `replace_with_your_key` with a **real** GROQ_API_KEY from your own account. Select `.venv` as VS Code Python interpreter. If PowerShell activation is blocked, use `.\.venv\Scripts\python.exe` directly for commands.
+4. Configure Groq API Key
 
-```powershell
+Create a .env file in the project directory.
+
+Add:
+
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=llama-3.3-70b-versatile
+
+Replace your_groq_api_key with your actual API key.
+
+The Groq model must also be available to your account.
+
+Never upload your .env file or API key to GitHub.
+
+5. Run the Application
 python -m streamlit run app.py
-```
 
-## Testing
-```powershell
+Open the local URL displayed in the terminal, usually:
+
+http://localhost:8501
+
+Testing and Evaluation
+
+I included automated tests to check whether the workflow behaves as expected.
+
+The evaluation contains 10 representative travel scenarios, along with additional checks for invalid inputs and failures.
+
+The tests cover:
+
+Successful workflow execution
+Agent state transitions
+Tool-call logging
+Budget calculations
+Low-budget scenarios
+Search failures
+Invalid user inputs
+
+To run the tests:
+
 python -m pytest -q evaluation
-```
-10 representative scenarios test state transitions, tool traces, happy paths, budget extremes, plus extra failures/invalid input checks. **They use mocked web/weather/LLM responses**, not real-world travel validation. Commit actual evaluation output after running the command, without secrets or private data. To assess live reliability, run documented manual tests with legitimate APIs. Never claim mock-based success proves live API accuracy.
 
-## Workflow state
-`request` -> `research`/`search_evidence` -> `transport`/`transport_evidence` -> `cost`/`budget_summary` -> `weather`/`itinerary` -> `ready_for_human_review`. Each node adds trace entries and captures nonfatal network/model errors. Insufficient tools become warnings rather than invented data.
+These tests use mocked responses for web search, weather, and LLM calls.
 
-## Sources and limitations
-- LangGraph graph/state API: https://docs.langchain.com/oss/python/langgraph/graph-api
-- LangChain Groq integration: https://docs.langchain.com/oss/python/integrations/chat/groq
-- DDGS search library: https://github.com/deedy5/ddgs
-- Open-Meteo forecast: https://open-meteo.com/en/docs
-- Open-Meteo geocoding: https://open-meteo.com/en/docs/geocoding-api
-- External sites found through web search must be attributed in generated answers; do not present excerpts as verified official data.
-- API/network dependencies may fail or change. Groq model availability depends on the user's account; edit `GROQ_MODEL` accordingly.
-- `requirements.txt` uses bounded dependency versions to constrain compatibility; record exact resolved versions with `python -m pip freeze` after installation for strict reproducibility. No APIs or keys are included in this repository.
-- Forecast endpoint is attempted for the destination; its 7-day results might not align with user dates, so it must not be presented as trip-date evidence.
-- Budget is INR and uses user assumptions: hotel nights = days - 1, shared hotel and local expenses, per-person food and activities, entire group's return transport. It excludes unspecified expenses. This is **not** a booking quote.
+This means they test the application's workflow logic, not the accuracy of live travel information or external APIs.
 
-## Demonstration checklist
-1. Run app and enter origin, destination, days, travelers, interests and budget assumptions.
-2. Generate itinerary; inspect budget component math.
-3. Inspect destination and transport queries/agent outputs.
-4. View trace table; demonstrate weather search, tool failures, and state transitions.
-5. Approve draft locally, show no external booking action takes place.
-6. Run tests with `python -m pytest -q evaluation` and report the **actual** results.
+Challenges and Learning
 
-## Academic integrity
-Develop, test, and explain each module yourself before submission. Do not commit `.env`, personal trip details, fake prices or fabricated test output. This starter is an implementation to adapt and validate, not verified production software.
+While working on this project, I explored several concepts that helped me understand Agentic AI better.
+
+1. Multi-Agent Architecture
+
+I learned how to divide a complex task into smaller responsibilities handled by different AI agents.
+
+2. LangGraph and Shared State
+
+I explored how LangGraph manages execution and passes information between agents.
+
+3. Tool Integration
+
+I learned how AI systems can use external tools to retrieve information instead of depending entirely on language models.
+
+4. Error Handling
+
+External APIs and AI models can fail, so I added error handling and warnings to make the workflow more reliable.
+
+5. Testing Agentic Systems
+
+I explored how mocked responses can be used to test workflow execution without repeatedly calling external APIs.
+
+Limitations
+
+This project is a learning-focused implementation and is not intended to replace verified travel-booking services.
+
+Some limitations include:
+
+Transportation prices and availability are not verified in real time.
+Budget estimates depend on user-entered assumptions.
+Weather forecasts cover a limited period and may not correspond to the selected travel dates.
+Web search results may contain outdated or incomplete information.
+External APIs and LLM requests may occasionally fail.
+Human approval applies only to the generated draft.
+The application does not perform bookings, payments, or reservations.
+Future Improvements
+
+Some improvements I would like to explore include:
+
+Adding conditional agent routing using LangGraph.
+Allowing agents to revise their outputs based on feedback.
+Improving budget optimization.
+Adding more reliable travel information sources.
+Implementing itinerary quality evaluation.
+Improving the Streamlit interface.
+Deploying the application for easier access.
+References
+LangGraph Documentation
+LangChain Groq Integration
+DDGS
+Open-Meteo Weather API
+Open-Meteo Geocoding API
+Final Thoughts
+
+This project gave me practical experience with building a multi-agent AI application.
+
+My main goal was not just to generate travel itineraries, but to understand how multiple AI agents can work together, interact with tools, share information, and complete a larger task.
+
+I plan to continue improving the project as I learn more about Agentic AI, LangGraph, and autonomous systems.
